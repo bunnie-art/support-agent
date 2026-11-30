@@ -1,0 +1,13 @@
+# Run the triage pass every 5 minutes.
+# Install: sudo cp deploy/support-agent-run.* /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now support-agent-run.timer
+[Unit]
+Description=Run the triage agent every 5 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

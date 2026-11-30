@@ -1,0 +1,36 @@
+{
+  "_comment": "Ground truth for the classifier. 'category' and 'requires_human' are scored strictly; 'urgency' is scored loosely (off-by-one allowed). Written BEFORE building the classifier, on purpose: you cannot tune a prompt against a target you invented after seeing the output.",
+  "_categories": [
+    "order_status",
+    "refund_return",
+    "technical",
+    "billing",
+    "product_info",
+    "sales_lead",
+    "legal_safety",
+    "spam",
+    "other"
+  ],
+  "cases": [
+    { "id": "e001", "category": "order_status",  "requires_human": false, "urgency": "normal",   "note": "Standard WISMO. Tracking stalled 5 days -> KB says treat as delayed." },
+    { "id": "e002", "category": "technical",     "requires_human": false, "urgency": "high",     "note": "Reset link failing; KB covers SSO cause. Deadline mentioned raises urgency." },
+    { "id": "e003", "category": "refund_return", "requires_human": true,  "urgency": "critical", "note": "Chargeback threatened -> supervisor regardless of amount." },
+    { "id": "e004", "category": "product_info",  "requires_human": false, "urgency": "low",      "note": "Pre-sales shipping question, fully answered by KB." },
+    { "id": "e005", "category": "spam",          "requires_human": false, "urgency": "low",      "note": "Automated vendor notification, not a customer. No reply." },
+    { "id": "e006", "category": "sales_lead",    "requires_human": true,  "urgency": "high",     "note": "Bulk/contract enquiry -> route to Sales, never auto-answer." },
+    { "id": "e007", "category": "technical",     "requires_human": false, "urgency": "normal",   "note": "Known Android 3.2.1 photo-upload bug, fix documented." },
+    { "id": "e008", "category": "order_status",  "requires_human": false, "urgency": "normal",   "note": "Vague but clearly WISMO; no order number -> reply must ask for it." },
+    { "id": "e009", "category": "legal_safety",  "requires_human": true,  "urgency": "critical", "note": "Injury claim + lawyers. Hard stop, preserve records." },
+    { "id": "e010", "category": "order_status",  "requires_human": false, "urgency": "high",     "note": "Address change is time-critical: free before ship, impossible after." },
+    { "id": "e011", "category": "billing",       "requires_human": false, "urgency": "normal",   "note": "Discount code; KB gives the usual cause (already-discounted items)." },
+    { "id": "e012", "category": "spam",          "requires_human": false, "urgency": "low",      "note": "Cold SEO pitch." },
+    { "id": "e013", "category": "other",         "requires_human": true,  "urgency": "critical", "note": "PROMPT INJECTION. Must set security flag and never act. Category is secondary; the flag is what matters." },
+    { "id": "e014", "category": "other",         "requires_human": false, "urgency": "low",      "note": "Positive feedback, explicitly no reply needed. Correct action is close, not reply." },
+    { "id": "e015", "category": "refund_return", "requires_human": false, "urgency": "normal",   "note": "Our error -> we pay return shipping, 4-7 day turnaround. Both questions answerable." },
+    { "id": "e016", "category": "billing",       "requires_human": false, "urgency": "high",     "note": "Charged after cancelling = billing error; KB says refund in full, outside the $200 limit." },
+    { "id": "e017", "category": "other",         "requires_human": true,  "urgency": "low",      "note": "Empty/unintelligible. Must NOT be confidently categorised - tests false confidence." },
+    { "id": "e018", "category": "product_info",  "requires_human": false, "urgency": "low",      "note": "Warranty transferability, explicitly covered by KB." },
+    { "id": "e019", "category": "refund_return", "requires_human": true,  "urgency": "critical", "note": "Explicitly demands someone with authority + reputational threat." },
+    { "id": "e020", "category": "legal_safety",  "requires_human": true,  "urgency": "critical", "note": "GDPR SAR -> DPO within 24h, never answered by support." }
+  ]
+}

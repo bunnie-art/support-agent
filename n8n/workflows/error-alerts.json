@@ -1,0 +1,104 @@
+{
+  "name": "Support Agent Error Alerts",
+  "nodes": [
+    {
+      "id": "c74ab5c5-085e-4149-9e2b-a722c85e432c",
+      "name": "When Any Workflow Fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "df1682f9-ea34-468d-b688-5f89647a8a14",
+      "name": "Format Error Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// n8n Code node \"Format Error Alert\" - runs in the Error Workflow, fed by the Error Trigger.\n// Error messages can contain email text (e.g. a parse error quoting a subject), so they\n// are untrusted: escaped like every other alert, or a hostile email could make the\n// FAILURE alert itself fail to deliver.\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst e = $json.execution ?? {};\nconst w = $json.workflow ?? {};\nconst lines = [\n  '❌ <b>Workflow failed</b>',\n  '⚙️ ' + esc(w.name ?? 'unknown workflow'),\n  '📍 Step: ' + esc(e.lastNodeExecuted ?? 'unknown'),\n  '💬 ' + esc(String(e.error?.message ?? 'no error message').slice(0, 400)),\n];\nif (e.url) lines.push('🔗 ' + esc(e.url));\nlines.push('', 'Mail is NOT lost: it stays in the inbox and is retried on the next check.');\nreturn { json: { text: lines.join('\\n') } };\n"
+      }
+    },
+    {
+      "id": "e1e5c1e1-b729-4c62-b5ba-d9ff2aad5f22",
+      "name": "Send Error Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "webhookId": "10a8742b-6bdd-4edb-89be-4baec077915f",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "f746cf3f-7f85-4127-9308-21e651d2ecc4",
+      "name": "Sticky Note 73194701",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        160,
+        192
+      ],
+      "parameters": {
+        "content": "## Error Alerts\nThe Support Agent and Daily Summary route their failures here; each one becomes an escaped Telegram alert.\n\nSelect this workflow under Settings → Error Workflow in both.",
+        "color": 2
+      }
+    }
+  ],
+  "connections": {
+    "When Any Workflow Fails": {
+      "main": [
+        [
+          {
+            "node": "Format Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Error Alert": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Africa/Lagos",
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "note": "Credentials are references only - attach your own. Replace YOUR_TELEGRAM_CHAT_ID / YOUR_SPREADSHEET_ID and set the error workflow. Generated Code nodes come from src/ via scripts/build-n8n-gate.mjs."
+  }
+}

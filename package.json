@@ -1,0 +1,37 @@
+{
+  "name": "support-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI support agent for email: classifies, answers from a knowledge base, routes risky mail to people - with a tested policy gate, evals, failure drills and Telegram control",
+  "scripts": {
+    "check": "node src/check-key.js",
+    "classify": "node src/classify.js",
+    "eval": "node src/eval.js",
+    "retrieve": "node src/retrieve.js",
+    "eval:retrieval": "node src/eval-retrieval.js",
+    "gate": "node src/gate.js",
+    "start": "node src/pipeline.js",
+    "draft": "node src/draft.js",
+    "eval:pipeline": "node src/eval-pipeline.js",
+    "logger": "node src/logger.js",
+    "metrics": "node src/metrics.js",
+    "drills": "node src/reliability.js",
+    "alerts": "node src/alerts.js",
+    "dashboard": "node src/dashboard.js",
+    "deliver:drills": "node src/deliver.js",
+    "triage": "node src/run.js",
+    "test": "node src/gate.js && node src/logger.js && node src/reliability.js && node src/deliver.js && node src/notify.js && node src/bot-drills.js && node scripts/build-n8n-gate.mjs --check",
+    "notify:drills": "node src/notify.js",
+    "bot": "node src/bot.js",
+    "bot:drills": "node src/bot-drills.js",
+    "n8n:build": "node scripts/build-n8n-gate.mjs",
+    "scan": "node scripts/secret-scan.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "dotenv": "^17.2.3"
+  },
+  "author": "Ozark Studios",
+  "license": "UNLICENSED"
+}

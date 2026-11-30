@@ -1,0 +1,163 @@
+{
+  "name": "Support Agent Daily Summary",
+  "nodes": [
+    {
+      "id": "8a03e526-743d-44e9-9bd4-eaa613721378",
+      "name": "Every Day at 6pm",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 18,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "95708189-ae2a-4d5c-b1c8-31ebcc49d681",
+      "name": "Read Triage Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_SPREADSHEET_ID",
+          "cachedResultName": "Triage Log"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultName": "Sheet1"
+        },
+        "options": {}
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "id": "1ee69034-bb1e-4f7d-aec9-70500b0b750c",
+      "name": "Summarize Today",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n Code node \"Summarize Today\" (mode: Run Once for All Items) - hand-written.\n// Input: every row of the Triage Log sheet. Output: one HTML-escaped Telegram summary.\n// Business numbers, not engineering ones: what came in, what was handled, what needs\n// a person, and WHY mail reached a person (the ranked reasons = the automation roadmap).\n// Zero emails today is reported LOUDLY: a dead pipeline produces a perfectly clean\n// log, so silence must never look like a quiet day.\nconst esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst today = new Date().toISOString().slice(0, 10);\nconst rows = $input.all().map((i) => i.json).filter((r) => String(r.time ?? '').startsWith(today));\n\nif (rows.length === 0) {\n  return [{ json: { total: 0, summary: '📊 <b>Daily summary - ' + today + '</b>\\n⚠️ <b>No emails were processed today.</b>\\nIf mail was expected, check the triage workflow is switched on and its credentials still work.' } }];\n}\n\nconst count = (a) => rows.filter((r) => r.action === a).length;\nconst tally = (key) => {\n  const m = {};\n  for (const r of rows) { const k = r[key] || 'unknown'; m[k] = (m[k] ?? 0) + 1; }\n  return Object.entries(m).sort((a, b) => b[1] - a[1]);\n};\nconst reasons = {};\nfor (const r of rows) {\n  if (r.action !== 'human_review' && r.action !== 'human_urgent') continue;\n  for (const x of String(r.reasons ?? '').split(' | ')) if (x) reasons[x] = (reasons[x] ?? 0) + 1;\n}\nconst topReasons = Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 3);\nconst degraded = rows.filter((r) => r.degraded === 'yes').length;\nconst drafted = rows.filter((r) => r.drafted === 'yes').length;\n\nconst lines = [\n  '📊 <b>Daily summary - ' + today + '</b>',\n  '',\n  '📥 Emails processed: <b>' + rows.length + '</b>',\n  '✅ Safe to send (draft ready): ' + count('auto_send'),\n  '👤 Needed a person: ' + count('human_review'),\n  '🚨 Urgent: ' + count('human_urgent'),\n  '🗑 Closed (spam / no reply): ' + count('close'),\n  '✍️ Drafts saved in Gmail: ' + drafted,\n  '',\n  '<b>What customers wrote about</b>',\n  ...tally('category').slice(0, 5).map(([c, n]) => '  ' + esc(c) + ': ' + n),\n];\nif (topReasons.length) {\n  lines.push('', '<b>Top reasons mail needed a person</b>');\n  for (const [r, n] of topReasons) lines.push('  ' + n + '× ' + esc(r));\n}\nif (degraded) lines.push('', '⚠️ ' + degraded + ' email(s) ran on fail-safe defaults - check the AI connection.');\nreturn [{ json: { total: rows.length, summary: lines.join('\\n') } }];\n"
+      }
+    },
+    {
+      "id": "0247361e-f926-45eb-b715-4b79d40a8d65",
+      "name": "Send Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.summary }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "webhookId": "14eccb47-edba-49f7-8fed-4ab489257373",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram bot"
+        }
+      }
+    },
+    {
+      "id": "ab07ddcf-faf8-435e-b661-ea1f4b52ef00",
+      "name": "Sticky Note 619b2e8f",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        192
+      ],
+      "parameters": {
+        "content": "## Daily Summary\n18:00 every day: read the log sheet → summarise today → Telegram.\n\nZero emails is reported loudly: a stopped pipeline must never look like a quiet day.",
+        "color": 4
+      }
+    }
+  ],
+  "connections": {
+    "Every Day at 6pm": {
+      "main": [
+        [
+          {
+            "node": "Read Triage Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Triage Log": {
+      "main": [
+        [
+          {
+            "node": "Summarize Today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Today": {
+      "main": [
+        [
+          {
+            "node": "Send Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Africa/Lagos",
+    "errorWorkflow": "SET_TO_YOUR_ERROR_ALERTS_WORKFLOW_ID",
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "note": "Credentials are references only - attach your own. Replace YOUR_TELEGRAM_CHAT_ID / YOUR_SPREADSHEET_ID and set the error workflow. Generated Code nodes come from src/ via scripts/build-n8n-gate.mjs."
+  }
+}

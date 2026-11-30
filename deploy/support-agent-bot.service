@@ -1,0 +1,34 @@
+# The Telegram control bot - runs continuously.
+# Install: sudo cp deploy/support-agent-bot.service /etc/systemd/system/
+#          sudo systemctl daemon-reload && sudo systemctl enable --now support-agent-bot
+[Unit]
+Description=Support Agent - Telegram control bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=support
+Group=support
+WorkingDirectory=/opt/support-agent
+ExecStart=/usr/bin/node src/bot.js
+Restart=always
+RestartSec=10
+
+# --- sandboxing: the bot gets only what it needs ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/support-agent/state /opt/support-agent/logs
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

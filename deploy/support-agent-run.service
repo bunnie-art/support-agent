@@ -1,0 +1,19 @@
+# One support-agent pass over the inbox. Triggered by support-agent-run.timer.
+[Unit]
+Description=Support Agent - process new mail
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=support
+Group=support
+WorkingDirectory=/opt/support-agent
+ExecStart=/usr/bin/node src/run.js 25
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/support-agent/state /opt/support-agent/logs
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077

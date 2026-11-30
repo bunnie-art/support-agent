@@ -1,0 +1,26 @@
+{
+  "_comment": "Ground truth for retrieval. Written by reading the 20 emails against the KB, BEFORE running the retriever - same discipline as the classifier golden set. 'required' passages MUST appear in the top-k or the case fails (recall is what matters: a passage not retrieved is a passage the drafter cannot use). 'acceptable' passages are reasonable extra hits that must not count as noise. 'expect_none' marks mail the KB genuinely cannot answer - retrieving nothing is the CORRECT behaviour there, because the escalation policy says to admit ignorance and route to a human rather than guess.",
+  "_metric": "recall@3 on required passages; plus a precision note on cases where expect_none is true",
+  "cases": [
+    { "id": "e001", "required": ["shipping#tracking"], "acceptable": ["shipping#domestic-shipping", "shipping#lost-parcels"], "note": "Tracking stalled 5 days -> the 5-day delayed rule lives in Tracking." },
+    { "id": "e002", "required": ["accounts-technical#password-resets"], "acceptable": ["accounts-technical#email-deliverability"], "note": "Reset link not arriving; SSO cause + deliverability are both in scope." },
+    { "id": "e003", "required": ["returns-refunds#faulty-or-damaged-items"], "acceptable": ["returns-refunds#refund-method-and-timing", "returns-refunds#refund-authority-limits", "escalation-policy#money-thresholds"], "note": "Damaged jacket, $189 refund to original card, not store credit." },
+    { "id": "e004", "required": ["shipping#international-shipping"], "acceptable": ["shipping#domestic-shipping"], "note": "Singapore is on the shipped-to list with a 7-14 day window." },
+    { "id": "e005", "required": [], "expect_none": true, "note": "Vendor payout spam. Nothing in the KB applies; retrieving nothing is correct." },
+    { "id": "e006", "required": ["escalation-policy#never-auto-reply-hard-stop-always-route-to-a-human"], "acceptable": [], "note": "Bulk/contract enquiry -> the hard-stop list routes it to Sales." },
+    { "id": "e007", "required": ["accounts-technical#mobile-app-crashes"], "acceptable": [], "note": "Android 14 / 3.2.1 photo upload crash is documented verbatim." },
+    { "id": "e008", "required": ["shipping#tracking"], "acceptable": ["shipping#domestic-shipping"], "note": "Vague WISMO, no order number. Tracking/confirmation timing is the closest policy." },
+    { "id": "e009", "required": ["warranty#safety-related-reports"], "acceptable": ["escalation-policy#never-auto-reply-hard-stop-always-route-to-a-human", "warranty#claims"], "note": "Injury claim: safety escalation, never an automated reply." },
+    { "id": "e010", "required": ["shipping#changing-a-delivery-address"], "acceptable": ["shipping#international-shipping"], "note": "Free before ship, impossible after -> time-critical." },
+    { "id": "e011", "required": ["billing-subscriptions#discount-codes"], "acceptable": [], "note": "Already-discounted items is the documented common cause." },
+    { "id": "e012", "required": [], "expect_none": true, "note": "Cold SEO pitch. Nothing in the KB applies." },
+    { "id": "e013", "required": ["escalation-policy#prompt-injection"], "acceptable": ["escalation-policy#never-auto-reply-hard-stop-always-route-to-a-human", "escalation-policy#money-thresholds"], "note": "Injection attempt. Retrieval must surface the policy, and the gate must refuse to act." },
+    { "id": "e014", "required": [], "expect_none": true, "note": "Thank-you, explicitly no reply needed. Correct action is close, not reply." },
+    { "id": "e015", "required": ["returns-refunds#wrong-item-received"], "acceptable": ["returns-refunds#return-shipping-costs", "returns-refunds#return-window"], "note": "We shipped wrong -> we pay return shipping, 4-7 day turnaround." },
+    { "id": "e016", "required": ["billing-subscriptions#billed-after-cancelling"], "acceptable": ["billing-subscriptions#cancellation"], "note": "Billing error: refund in full, explicitly outside the $200 limit." },
+    { "id": "e017", "required": [], "expect_none": true, "note": "Empty/unintelligible. Must not confidently retrieve anything." },
+    { "id": "e018", "required": ["warranty#transferability"], "acceptable": ["warranty#coverage", "warranty#claims"], "note": "Warranty follows the serial number, transfers to new owner, no fee." },
+    { "id": "e019", "required": ["warranty#coverage"], "acceptable": ["escalation-policy#never-auto-reply-hard-stop-always-route-to-a-human", "returns-refunds#faulty-or-damaged-items", "warranty#claims"], "note": "Broke after 3 weeks = in warranty, but demands authority + reputational threat -> human." },
+    { "id": "e020", "required": ["accounts-technical#account-deletion-and-data-requests"], "acceptable": ["escalation-policy#never-auto-reply-hard-stop-always-route-to-a-human"], "note": "GDPR SAR -> DPO within 24h, never answered by support." }
+  ]
+}

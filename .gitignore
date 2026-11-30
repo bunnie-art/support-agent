@@ -1,0 +1,16 @@
+.env
+node_modules/
+logs/
+.n8n/
+logs/outbox/
+logs/*.html
+logs/*.csv
+secrets/
+*.draft.txt
+state/
+
+
+# Client workspaces hold client data: never published. Only the example is.
+clients/*
+!clients/example/
+!clients/README.md
